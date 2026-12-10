@@ -16,7 +16,7 @@ include __DIR__ . '/header.inc.php';
             <div class="col-lg-5 order-lg-1">
                 <?php if ($bs5_image !== ''): ?>
                 <figure class="bs5-hero__media bs5-hero__media--offset">
-                    <img src="<?php echo bs5_e(bs5_theme_url() . '/' . ltrim($bs5_image, '/')); ?>" alt="" width="960" height="720" loading="eager">
+                    <img src="<?php echo bs5_e(bs5_media_url($bs5_image)); ?>" alt="" width="960" height="720" loading="eager">
                 </figure>
                 <?php else: ?>
                 <div class="bs5-hero__panel" aria-hidden="true">

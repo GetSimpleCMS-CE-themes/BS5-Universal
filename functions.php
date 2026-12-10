@@ -11,20 +11,454 @@
  * CONFIGURATION
  * ---------------------------------------------------------------------- */
 
+if (!function_exists('bs5_config_defaults')) {
+    // Values exactly as written in config.inc.php, without plugin overrides.
+    function bs5_config_defaults()
+    {
+        static $defaults = null;
+        if ($defaults === null) {
+            $file = __DIR__ . '/config.inc.php';
+            $defaults = is_file($file) ? include $file : [];
+            if (!is_array($defaults)) {
+                $defaults = [];
+            }
+        }
+        return $defaults;
+    }
+}
+
+if (!function_exists('bs5_simplepress_active')) {
+    // True when SimplePress is loaded and this theme is the active one.
+    function bs5_simplepress_active()
+    {
+        if (!function_exists('sp_theme_option') || !function_exists('sp_active_theme')) {
+            return false;
+        }
+        return sp_active_theme() === basename(__DIR__);
+    }
+}
+
+if (!function_exists('bs5_simplepress_sections')) {
+    function bs5_simplepress_sections()
+    {
+        return [
+            'bs5-appearance' => ['label' => 'Appearance', 'priority' => 20],
+            'bs5-branding'   => ['label' => 'Branding', 'priority' => 30],
+            'bs5-home'       => ['label' => 'Home page', 'priority' => 40],
+            'bs5-contact'    => ['label' => 'Footer and contact', 'priority' => 50],
+        ];
+    }
+}
+
+if (!function_exists('bs5_simplepress_fields')) {
+    // Settings shown in the SimplePress customizer, mapped onto config keys.
+    function bs5_simplepress_fields()
+    {
+        static $fields = null;
+        if ($fields !== null) {
+            return $fields;
+        }
+        $d = bs5_config_defaults();
+        $contact = isset($d['contact']) && is_array($d['contact']) ? $d['contact'] : [];
+        $cta = isset($d['cta']) && is_array($d['cta']) ? $d['cta'] : [];
+        $nav_cta = isset($d['nav_cta']) && is_array($d['nav_cta']) ? $d['nav_cta'] : [];
+
+        $fields = [
+            'color_mode' => [
+                'label' => 'Colour mode',
+                'type' => 'select',
+                'section' => 'bs5-appearance',
+                'priority' => 10,
+                'default' => (string) ($d['color_mode'] ?? 'auto'),
+                'options' => [
+                    ['value' => 'auto', 'label' => 'Follow the system'],
+                    ['value' => 'light', 'label' => 'Light'],
+                    ['value' => 'dark', 'label' => 'Dark'],
+                ],
+                'description' => 'Visitors can still switch it with the header button.',
+            ],
+            'accent' => [
+                'label' => 'Accent colour',
+                'type' => 'color',
+                'section' => 'bs5-appearance',
+                'priority' => 20,
+                'default' => (string) ($d['accent'] ?? '#3b5bdb'),
+                'description' => 'Buttons, links and icons in light mode.',
+            ],
+            'accent_dark' => [
+                'label' => 'Accent colour in dark mode',
+                'type' => 'color',
+                'section' => 'bs5-appearance',
+                'priority' => 30,
+                'default' => (string) ($d['accent_dark'] ?? '#8da2fb'),
+                'description' => 'Usually a lighter shade of the accent colour.',
+            ],
+            'container' => [
+                'label' => 'Content width',
+                'type' => 'select',
+                'section' => 'bs5-appearance',
+                'priority' => 40,
+                'default' => (string) ($d['container'] ?? 'default'),
+                'options' => [
+                    ['value' => 'default', 'label' => 'Default (1140 px)'],
+                    ['value' => 'wide', 'label' => 'Wide (1320 px)'],
+                    ['value' => 'narrow', 'label' => 'Narrow (960 px)'],
+                ],
+            ],
+            'radius' => [
+                'label' => 'Corner rounding',
+                'type' => 'select',
+                'section' => 'bs5-appearance',
+                'priority' => 50,
+                'default' => (string) ($d['radius'] ?? 'lg'),
+                'options' => [
+                    ['value' => 'sm', 'label' => 'Small'],
+                    ['value' => 'md', 'label' => 'Medium'],
+                    ['value' => 'lg', 'label' => 'Large'],
+                    ['value' => 'xl', 'label' => 'Extra large'],
+                ],
+            ],
+            'nav_style' => [
+                'label' => 'Navigation style',
+                'type' => 'select',
+                'section' => 'bs5-appearance',
+                'priority' => 60,
+                'default' => (string) ($d['nav_style'] ?? 'classic'),
+                'options' => [
+                    ['value' => 'classic', 'label' => 'Classic'],
+                    ['value' => 'centered', 'label' => 'Centred'],
+                    ['value' => 'split', 'label' => 'Split'],
+                    ['value' => 'minimal', 'label' => 'Minimal (drawer)'],
+                ],
+            ],
+            'nav_sticky' => [
+                'label' => 'Keep the header pinned',
+                'type' => 'toggle',
+                'section' => 'bs5-appearance',
+                'priority' => 70,
+                'default' => !empty($d['nav_sticky']) ? '1' : '0',
+            ],
+
+            'logo_text' => [
+                'label' => 'Logo text',
+                'type' => 'text',
+                'section' => 'bs5-branding',
+                'priority' => 10,
+                'default' => (string) ($d['logo_text'] ?? ''),
+                'description' => 'Empty means the site name from GetSimple.',
+            ],
+            'logo_image' => [
+                'label' => 'Logo image',
+                'type' => 'image',
+                'section' => 'bs5-branding',
+                'priority' => 20,
+                'default' => (string) ($d['logo_image'] ?? ''),
+                'accept' => 'image/*',
+                'description' => 'Pick a file from the media library or type a theme path such as images/logo.svg.',
+            ],
+            'tagline' => [
+                'label' => 'Tagline',
+                'type' => 'text',
+                'section' => 'bs5-branding',
+                'priority' => 30,
+                'default' => (string) ($d['tagline'] ?? ''),
+                'description' => 'Short line under the name in the header.',
+            ],
+            'nav_cta_label' => [
+                'label' => 'Header button label',
+                'type' => 'text',
+                'section' => 'bs5-branding',
+                'priority' => 40,
+                'path' => ['nav_cta', 'label'],
+                'default' => (string) ($nav_cta['label'] ?? 'Contact'),
+            ],
+            'nav_cta_enabled' => [
+                'label' => 'Show the header button',
+                'type' => 'toggle',
+                'section' => 'bs5-branding',
+                'priority' => 50,
+                'path' => ['nav_cta', 'enabled'],
+                'default' => !empty($nav_cta['enabled']) ? '1' : '0',
+            ],
+
+            'hero_heading' => [
+                'label' => 'Hero heading',
+                'type' => 'text',
+                'section' => 'bs5-home',
+                'priority' => 10,
+                'default' => (string) ($d['hero_heading'] ?? ''),
+                'description' => 'Empty means the page title.',
+            ],
+            'hero_lead' => [
+                'label' => 'Hero subheading',
+                'type' => 'textarea',
+                'section' => 'bs5-home',
+                'priority' => 20,
+                'default' => (string) ($d['hero_lead'] ?? ''),
+                'rows' => 3,
+            ],
+            'hero_image' => [
+                'label' => 'Hero image',
+                'type' => 'image',
+                'section' => 'bs5-home',
+                'priority' => 30,
+                'default' => (string) ($d['hero_image'] ?? ''),
+                'accept' => 'image/*',
+                'description' => 'Used by the home-hero and home-split templates. Empty hides the image.',
+            ],
+            'home_cards_limit' => [
+                'label' => 'Number of page cards',
+                'type' => 'number',
+                'section' => 'bs5-home',
+                'priority' => 40,
+                'default' => (string) ($d['home_cards_limit'] ?? 6),
+                'min' => 1,
+                'max' => 24,
+                'step' => 1,
+            ],
+            'cta_enabled' => [
+                'label' => 'Show the call-to-action band',
+                'type' => 'toggle',
+                'section' => 'bs5-home',
+                'priority' => 50,
+                'path' => ['cta', 'enabled'],
+                'default' => !empty($cta['enabled']) ? '1' : '0',
+            ],
+            'cta_title' => [
+                'label' => 'Call-to-action heading',
+                'type' => 'text',
+                'section' => 'bs5-home',
+                'priority' => 60,
+                'path' => ['cta', 'title'],
+                'default' => (string) ($cta['title'] ?? ''),
+            ],
+            'cta_text' => [
+                'label' => 'Call-to-action text',
+                'type' => 'textarea',
+                'section' => 'bs5-home',
+                'priority' => 70,
+                'path' => ['cta', 'text'],
+                'default' => (string) ($cta['text'] ?? ''),
+                'rows' => 3,
+            ],
+            'cta_label' => [
+                'label' => 'Call-to-action button label',
+                'type' => 'text',
+                'section' => 'bs5-home',
+                'priority' => 80,
+                'path' => ['cta', 'label'],
+                'default' => (string) ($cta['label'] ?? ''),
+            ],
+
+            'footer_note' => [
+                'label' => 'Footer description',
+                'type' => 'textarea',
+                'section' => 'bs5-contact',
+                'priority' => 10,
+                'default' => (string) ($d['footer_note'] ?? ''),
+                'rows' => 3,
+            ],
+            'contact_email' => [
+                'label' => 'Email',
+                'type' => 'text',
+                'section' => 'bs5-contact',
+                'priority' => 20,
+                'path' => ['contact', 'email'],
+                'default' => (string) ($contact['email'] ?? ''),
+            ],
+            'contact_phone' => [
+                'label' => 'Phone',
+                'type' => 'text',
+                'section' => 'bs5-contact',
+                'priority' => 30,
+                'path' => ['contact', 'phone'],
+                'default' => (string) ($contact['phone'] ?? ''),
+            ],
+            'contact_address' => [
+                'label' => 'Address',
+                'type' => 'text',
+                'section' => 'bs5-contact',
+                'priority' => 40,
+                'path' => ['contact', 'address'],
+                'default' => (string) ($contact['address'] ?? ''),
+            ],
+            'contact_hours' => [
+                'label' => 'Opening hours',
+                'type' => 'text',
+                'section' => 'bs5-contact',
+                'priority' => 50,
+                'path' => ['contact', 'hours'],
+                'default' => (string) ($contact['hours'] ?? ''),
+            ],
+            'contact_map_url' => [
+                'label' => 'Map embed URL',
+                'type' => 'text',
+                'section' => 'bs5-contact',
+                'priority' => 60,
+                'path' => ['contact', 'map_url'],
+                'default' => (string) ($contact['map_url'] ?? ''),
+                'description' => 'The URL from “Share → Embed a map”. Leave empty to hide the map.',
+            ],
+            'copyright' => [
+                'label' => 'Copyright text',
+                'type' => 'text',
+                'section' => 'bs5-contact',
+                'priority' => 70,
+                'default' => (string) ($d['copyright'] ?? ''),
+                'description' => 'Empty shows the current year and the site name.',
+            ],
+            'credits' => [
+                'label' => 'Show the GetSimple CMS credit',
+                'type' => 'toggle',
+                'section' => 'bs5-contact',
+                'priority' => 80,
+                'default' => !empty($d['credits']) ? '1' : '0',
+            ],
+            'back_to_top' => [
+                'label' => 'Back to top button',
+                'type' => 'toggle',
+                'section' => 'bs5-contact',
+                'priority' => 90,
+                'default' => !empty($d['back_to_top']) ? '1' : '0',
+            ],
+            'breadcrumbs' => [
+                'label' => 'Breadcrumbs above the content',
+                'type' => 'toggle',
+                'section' => 'bs5-contact',
+                'priority' => 100,
+                'default' => !empty($d['breadcrumbs']) ? '1' : '0',
+            ],
+        ];
+
+        return $fields;
+    }
+}
+
+if (!function_exists('bs5_simplepress_value')) {
+    // Turn a saved SimplePress string into the type the theme expects.
+    function bs5_simplepress_value($value, $def)
+    {
+        $type = isset($def['type']) ? (string) $def['type'] : 'text';
+        $default = isset($def['default']) ? $def['default'] : '';
+
+        if ($type === 'color') {
+            $color = is_string($value) ? trim($value) : '';
+            if ($color === '') {
+                return $default;
+            }
+            return preg_match('/^#[0-9a-f]{3,8}$/i', $color) ? $color : $default;
+        }
+
+        if ($type === 'select') {
+            $allowed = [];
+            foreach ((array) ($def['options'] ?? []) as $option) {
+                if (isset($option['value'])) {
+                    $allowed[] = (string) $option['value'];
+                }
+            }
+            $value = (string) $value;
+            return in_array($value, $allowed, true) ? $value : (string) $default;
+        }
+
+        if ($type === 'toggle') {
+            if (is_bool($value)) {
+                return $value;
+            }
+            $value = strtolower(trim((string) $value));
+            if (in_array($value, ['1', 'true', 'on', 'yes'], true)) {
+                return true;
+            }
+            if (in_array($value, ['0', 'false', 'off', 'no', ''], true)) {
+                return false;
+            }
+            return !empty($default) && $default !== '0';
+        }
+
+        if ($type === 'number') {
+            $number = (int) $value;
+            if (isset($def['min']) && $number < (int) $def['min']) {
+                $number = (int) $def['min'];
+            }
+            if (isset($def['max']) && $number > (int) $def['max']) {
+                $number = (int) $def['max'];
+            }
+            return $number;
+        }
+
+        return is_scalar($value) ? (string) $value : (string) $default;
+    }
+}
+
 if (!function_exists('bs5_config')) {
     function bs5_config()
     {
         static $config = null;
-        if ($config === null) {
-            $file = __DIR__ . '/config.inc.php';
-            $config = is_file($file) ? include $file : [];
-            if (!is_array($config)) {
-                $config = [];
+        if ($config !== null) {
+            return $config;
+        }
+        $config = bs5_config_defaults();
+        if (!bs5_simplepress_active()) {
+            return $config;
+        }
+        foreach (bs5_simplepress_fields() as $key => $def) {
+            $value = sp_theme_option('bs5_' . $key, $def['default']);
+            $value = bs5_simplepress_value($value, $def);
+            if (!empty($def['path']) && is_array($def['path'])) {
+                $ref = &$config;
+                $last = count($def['path']) - 1;
+                foreach ($def['path'] as $index => $segment) {
+                    if ($index === $last) {
+                        $ref[$segment] = $value;
+                        break;
+                    }
+                    if (!isset($ref[$segment]) || !is_array($ref[$segment])) {
+                        $ref[$segment] = [];
+                    }
+                    $ref = &$ref[$segment];
+                }
+                unset($ref);
+            } else {
+                $config[$key] = $value;
             }
         }
         return $config;
     }
 }
+
+if (!function_exists('bs5_simplepress_register')) {
+    // Register the settings in SimplePress → Theme and its customizer.
+    function bs5_simplepress_register()
+    {
+        static $done = false;
+        if ($done || !function_exists('sp_customizer_add_setting')) {
+            return;
+        }
+        $done = true;
+        foreach (bs5_simplepress_sections() as $id => $section) {
+            if (function_exists('sp_customizer_add_section')) {
+                sp_customizer_add_section($id, $section['label'], ['priority' => $section['priority']]);
+            }
+        }
+        foreach (bs5_simplepress_fields() as $key => $def) {
+            $args = [
+                'label' => $def['label'],
+                'type' => $def['type'],
+                'default' => $def['default'],
+                'section' => $def['section'],
+                'priority' => isset($def['priority']) ? $def['priority'] : 10,
+                'description' => isset($def['description']) ? $def['description'] : '',
+            ];
+            foreach (['options', 'min', 'max', 'step', 'accept', 'rows'] as $extra) {
+                if (isset($def[$extra])) {
+                    $args[$extra] = $def[$extra];
+                }
+            }
+            sp_customizer_add_setting('bs5_' . $key, $args);
+        }
+    }
+}
+
+bs5_simplepress_register();
 
 if (!function_exists('bs5_opt')) {
     function bs5_opt($key, $default = '')
@@ -74,6 +508,21 @@ if (!function_exists('bs5_theme_file')) {
         $absolute = __DIR__ . '/' . $relative;
         $version = is_file($absolute) ? '?v=' . filemtime($absolute) : '';
         return bs5_theme_url() . '/' . $relative . $version;
+    }
+}
+
+if (!function_exists('bs5_media_url')) {
+    // Accept a theme path, an absolute URL or a media library URL.
+    function bs5_media_url($path)
+    {
+        $path = trim((string) $path);
+        if ($path === '') {
+            return '';
+        }
+        if (preg_match('#^(https?:)?//#i', $path) || strpos($path, 'data:') === 0 || strpos($path, '/') === 0) {
+            return $path;
+        }
+        return bs5_theme_url() . '/' . ltrim($path, '/');
     }
 }
 

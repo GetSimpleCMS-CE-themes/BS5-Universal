@@ -21,7 +21,7 @@ $bs5_initial      = function_exists('mb_substr') ? mb_substr($bs5_site_name, 0, 
             <div class="col-lg-5">
                 <a class="bs5-footer__brand" href="<?php get_site_url(); ?>">
                     <?php if ($bs5_logo_image !== ''): ?>
-                        <img src="<?php echo bs5_e(bs5_theme_url() . '/' . ltrim($bs5_logo_image, '/')); ?>" alt="<?php echo bs5_e($bs5_site_name); ?>" class="bs5-brand__img">
+                        <img src="<?php echo bs5_e(bs5_media_url($bs5_logo_image)); ?>" alt="<?php echo bs5_e($bs5_site_name); ?>" class="bs5-brand__img">
                     <?php else: ?>
                         <span class="bs5-brand__mark" aria-hidden="true"><?php echo bs5_e($bs5_initial); ?></span>
                     <?php endif; ?>
@@ -82,6 +82,7 @@ $bs5_initial      = function_exists('mb_substr') ? mb_substr($bs5_site_name, 0, 
 
 <script src="<?php echo bs5_e($bs5_assets[1]); ?>" defer></script>
 <script src="<?php echo bs5_e(bs5_theme_file('js/theme.js')); ?>" defer></script>
+<?php if (function_exists('exec_action')) { exec_action('theme-footer'); } ?>
 <?php get_footer(); ?>
 </body>
 </html>

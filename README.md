@@ -10,7 +10,7 @@ No jQuery and no external libraries: Bootstrap ships inside `vendor/`, so the si
 - **Four navigation styles**: classic, centred, split and minimal (side drawer).
 - **Three home pages**: large hero with an image, split layout, centred hero with a card grid.
 - **Four page layouts**: article with a right sidebar, sidebar on the left, narrow reading column, full width.
-- **Everything configurable** in a single file, `config.inc.php`: accent colour, logo, hero copy, highlights, footer, contact details.
+- **Everything configurable** in a single file, `config.inc.php`: accent colour, logo, hero copy, highlights, footer, contact details. With the SimplePress plugin the main options also appear in its visual customizer.
 - **Page cards generated from the menu**: add a page in the admin and it appears in navigation, footer and home page cards.
 - **Accessible**: visible focus, keyboard support, skip link, reduced motion support, contrast in both modes.
 - **Zero dependencies**: Bootstrap 5.3.3 locally, icons as inline SVG. Optional CDN with one setting.
@@ -45,6 +45,7 @@ You can keep the other two as drafts and swap them whenever you want a different
 ## Theme settings
 
 Everything lives in `config.inc.php`. Every option is optional.
+When SimplePress is active, values saved there win; see [SimplePress integration](#simplepress-integration).
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -77,6 +78,35 @@ Everything lives in `config.inc.php`. Every option is optional.
 
 Icons available in `features`: `layers`, `bolt`, `shield`, `users`, `star`, `grid`, `check`.
 An unknown icon name falls back to a default icon, so nothing disappears.
+
+## SimplePress integration
+
+If the [SimplePress](https://github.com/GetSimpleCMS-CE-plugins/plugin-SimplePress) plugin is active,
+the most useful theme options move to **SimplePress → Theme** and to the visual customizer,
+so you can change them without editing files. The theme works exactly the same without the plugin.
+
+How it works:
+
+- Values saved in SimplePress win over `config.inc.php`; everything you do not change keeps the file value.
+- The customizer preview, live preview and per-theme storage are handled by the plugin.
+- The theme calls the standard hooks `theme-header` and `theme-footer`, so the plugin's custom CSS,
+  front-end admin bar and customizer iframe work on every page.
+- The logo image and hero image accept a media library file or a theme path such as `images/logo.svg`.
+
+Editable in the customizer:
+
+| Section | Options |
+| --- | --- |
+| Appearance | colour mode, accent colour (light and dark), content width, corner rounding, navigation style, pinned header |
+| Branding | logo text, logo image, tagline, header button label and visibility |
+| Home page | hero heading, hero subheading, hero image, number of page cards, CTA visibility, heading, text and button label |
+| Footer and contact | footer description, email, phone, address, opening hours, map URL, copyright text, credits, back to top, breadcrumbs |
+
+Still file-only on purpose: `features`, `hero_buttons` and the `strings` array (list and array fields
+are quicker to edit in a text file), plus `bootstrap` and the CTA and header button URLs.
+
+Compatibility: tested with SimplePress 6.8.1 on GetSimple CMS CE 3.3 and PHP 8.5. Older SimplePress
+versions without the customizer API are detected and ignored, so the theme keeps using `config.inc.php`.
 
 ### Changing the language
 
@@ -146,8 +176,21 @@ BS5-Universal/
 
 - Every configuration string is escaped (`htmlspecialchars`).
 - No database queries and no writes: the theme only reads GetSimple files.
+  The only exception is reading its own settings through SimplePress when that plugin is active.
 - No external requests when `bootstrap => local` (good for speed and privacy).
 - Tested in Chromium and Firefox between 360 and 1440 px wide, light and dark.
+
+## Changelog
+
+**1.1.0**
+
+- SimplePress integration: 30 theme options in the SimplePress theme settings and customizer.
+- `theme-header` and `theme-footer` hooks, so plugin custom CSS and the front-end admin bar work.
+- Logo and hero images accept media library URLs as well as theme paths.
+
+**1.0.0**
+
+- First public release.
 
 ## License
 

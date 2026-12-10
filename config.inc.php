@@ -6,6 +6,10 @@
  * of the theme. Every option is optional: if you leave one out, the default
  * value is used. The theme is English by default, so all visible labels live
  * in the 'strings' array at the bottom - translate them for another language.
+ *
+ * With the SimplePress plugin active, the main options below can also be set
+ * in its theme settings and visual customizer; saved values win over this file.
+ * Everything not exposed there keeps the value written here.
  */
 
 return [

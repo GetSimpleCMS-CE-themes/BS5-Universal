@@ -30,7 +30,7 @@ $bs5_assets = bs5_asset_urls();
 /* Brand: image or initial plus the site name */
 $bs5_brand_html = '<a class="navbar-brand bs5-brand" href="' . bs5_e($bs5_home_url) . '">';
 if ($bs5_logo_image !== '') {
-    $bs5_brand_html .= '<img src="' . bs5_e(bs5_theme_url() . '/' . ltrim($bs5_logo_image, '/')) . '" alt="' . bs5_e($bs5_site_name) . '" class="bs5-brand__img">';
+    $bs5_brand_html .= '<img src="' . bs5_e(bs5_media_url($bs5_logo_image)) . '" alt="' . bs5_e($bs5_site_name) . '" class="bs5-brand__img">';
 } else {
     $bs5_initial = function_exists('mb_substr') ? mb_substr($bs5_site_name, 0, 1, 'UTF-8') : substr($bs5_site_name, 0, 1);
     $bs5_brand_html .= '<span class="bs5-brand__mark" aria-hidden="true">' . bs5_e($bs5_initial) . '</span>';
@@ -95,6 +95,7 @@ if ($bs5_desc === '') {
         }
     </style>
     <?php get_header(); ?>
+    <?php if (function_exists('exec_action')) { exec_action('theme-header'); } ?>
 </head>
 <body class="<?php echo bs5_e(bs5_body_classes()); ?>">
 
